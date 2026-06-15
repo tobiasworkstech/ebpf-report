@@ -1,0 +1,19 @@
+# Generated reports (produced by scripts/ebpf_report.py at runtime)
+scripts/ebpf_report.html
+scripts/ebpf_report.json
+scripts/*_report.html
+scripts/*_report.json
+scripts/baseline*.json
+scripts/argtest*.*
+scripts/adv_test*.*
+scripts/verify.*
+
+# Workload scratch data
+**/ebpf_report_workload.dat
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store

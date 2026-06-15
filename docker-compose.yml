@@ -1,0 +1,40 @@
+services:
+  ebpf:
+    build: .
+    container_name: ebpf-lab
+    # eBPF needs raw access to the kernel: privileged + host PID namespace
+    # so tools can see and trace all processes on the (VM) host.
+    privileged: true
+    pid: host
+    network_mode: host
+    environment:
+      - BCC_PROBE_LIMIT=1000
+      # curses-based "top" tools (biotop, filetop, tcptop, cachetop) abort
+      # with "TERM environment variable not set" unless given a real term type.
+      - TERM=xterm
+    volumes:
+      # kernel debugfs/tracefs - required by kprobes/tracepoints
+      - /sys/kernel/debug:/sys/kernel/debug:rw
+      - /sys/kernel/tracing:/sys/kernel/tracing:rw
+      # pinned BPF maps/programs
+      - /sys/fs/bpf:/sys/fs/bpf:rw
+      # On a real Linux host, uncomment to use the host's modules + headers
+      # (on Docker Desktop these dirs are empty/header-less, and mounting
+      # them read-only blocks the image's bundled generic headers):
+      # - /lib/modules:/lib/modules:ro
+      # - /usr/src:/usr/src:ro
+      # your own python eBPF scripts
+      - ./scripts:/scripts
+    cap_add:
+      - SYS_ADMIN
+      - SYS_PTRACE
+      - NET_ADMIN
+      - BPF
+      - PERFMON
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    stdin_open: true
+    tty: true
+    command: /bin/bash
